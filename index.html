@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pivot — Graphe de relations</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top Toolbar -->
+  <header class="toolbar">
+    <div class="toolbar-left">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>Pivot</span>
+      </div>
+      <div class="search-box">
+        <input id="search-input" type="text" placeholder="Rechercher… (/)" autocomplete="off" />
+        <button id="btn-clear-search" class="search-clear hidden" title="Effacer la recherche">✕</button>
+      </div>
+      <div id="group-filters" class="group-filters"></div>
+      <button id="btn-manage-groups" class="btn btn-icon-text" title="Gérer les groupes (renommer, couleurs, supprimer)">
+        <span>Groupes</span>
+      </button>
+    </div>
+
+    <div class="toolbar-right">
+      <button id="btn-add-person" class="btn btn-primary" title="Ajouter une personne (ou double-clic sur le canevas)">+ Personne</button>
+      <button id="btn-add-junction" class="btn" title="Ajouter un nœud intermédiaire (ex : point commun parents/enfants)">+ Jonction</button>
+      <button id="btn-link-mode" class="btn" title="Cliquer deux éléments pour les relier (L)">Relier</button>
+      <button id="btn-add-zone" class="btn" title="Ajouter une zone de groupe optionnelle">+ Zone</button>
+
+      <div class="divider"></div>
+
+      <button id="btn-undo" class="btn btn-icon" title="Annuler (Ctrl+Z)" disabled>↶</button>
+      <button id="btn-redo" class="btn btn-icon" title="Rétablir (Ctrl+Y)" disabled>↷</button>
+
+      <div class="divider"></div>
+
+      <div class="dropdown" id="data-dropdown">
+        <button id="btn-data-menu" class="btn" aria-haspopup="true" aria-expanded="false">Données ▾</button>
+        <div id="data-menu" class="dropdown-menu hidden" role="menu">
+          <button id="btn-export-json" class="dropdown-item" role="menuitem">Exporter en JSON</button>
+          <label class="dropdown-item" role="menuitem">
+            Importer un JSON…
+            <input id="input-import" type="file" accept=".json,application/json" hidden />
+          </label>
+          <div class="dropdown-sep"></div>
+          <button id="btn-export-svg" class="dropdown-item" role="menuitem">Exporter en image SVG</button>
+          <button id="btn-export-png" class="dropdown-item" role="menuitem">Exporter en image PNG</button>
+          <div class="dropdown-sep"></div>
+          <button id="btn-reset-graph" class="dropdown-item danger" role="menuitem">Réinitialiser le graphe…</button>
+        </div>
+      </div>
+
+      <button id="btn-theme" class="btn btn-icon" title="Basculer le thème clair / sombre">☾</button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+    <div id="canvas-viewport" class="canvas-viewport">
+      <div id="canvas-world" class="canvas-world">
+        <div id="zones-layer" class="zones-layer"></div>
+        <svg id="links-layer" class="links-layer"></svg>
+        <div id="nodes-layer" class="nodes-layer"></div>
+      </div>
+
+      <!-- Mode Banner -->
+      <div id="mode-banner" class="mode-banner hidden"></div>
+      <div id="selection-box" class="selection-box hidden"></div>
+
+      <!-- Bottom Left: Zoom & Grid Controls -->
+      <div class="canvas-controls-left">
+        <div class="control-group">
+          <button id="btn-zoom-out" class="ctrl-btn" title="Dézoomer">−</button>
+          <span id="zoom-level" class="zoom-level">100%</span>
+          <button id="btn-zoom-in" class="ctrl-btn" title="Zoomer">+</button>
+          <span class="ctrl-sep"></span>
+          <button id="btn-recenter" class="ctrl-btn" title="Recentrer sur Moi (0)">⌖</button>
+          <button id="btn-fit-view" class="ctrl-btn" title="Tout voir (ajuster le cadrage)">⤢</button>
+        </div>
+        <div class="control-group">
+          <button id="btn-snap-grid" class="ctrl-btn" title="Alignement magnétique sur la grille (ou maintenir Shift)">⊞</button>
+        </div>
+      </div>
+
+      <!-- Bottom Right: Stats & Help -->
+      <div class="canvas-controls-right">
+        <span id="graph-stats" class="graph-stats"></span>
+        <button id="btn-help" class="ctrl-btn help-btn" title="Raccourcis et aide">?</button>
+      </div>
+
+      <!-- Help Popover -->
+      <div id="help-popover" class="help-popover hidden">
+        <div class="help-header">
+          <strong>Gestes &amp; Raccourcis</strong>
+          <button id="btn-close-help" class="icon-btn" title="Fermer">✕</button>
+        </div>
+        <ul class="help-list">
+          <li><span>Ajouter une personne</span><kbd>Double-clic</kbd></li>
+          <li><span>Sélection multiple</span><kbd>Shift + Glisser</kbd></li>
+          <li><span>Mode Relier</span><kbd>L</kbd></li>
+          <li><span>Déplacer la vue</span><kbd>Glisser le fond</kbd></li>
+          <li><span>Zoomer / Dézoomer</span><kbd>Molette</kbd></li>
+          <li><span>Aligner sur la grille</span><kbd>Shift + Glisser</kbd></li>
+          <li><span>Annuler / Rétablir</span><kbd>Ctrl+Z / Ctrl+Y</kbd></li>
+          <li><span>Rechercher</span><kbd>/</kbd> ou <kbd>Ctrl+F</kbd></li>
+          <li><span>Recentrer sur Moi</span><kbd>0</kbd></li>
+          <li><span>Supprimer la sélection</span><kbd>Suppr</kbd></li>
+          <li><span>Fermer / Quitter mode</span><kbd>Échap</kbd></li>
+        </ul>
+      </div>
+
+      <!-- Toast Notification -->
+      <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+    </div>
+
+    <!-- Side Panel -->
+    <aside id="side-panel" class="side-panel hidden">
+      <div class="panel-header">
+        <h2 id="panel-title">Détails</h2>
+        <button id="btn-close-panel" class="icon-btn" title="Fermer (Échap)">✕</button>
+      </div>
+      <div id="panel-body" class="panel-body"></div>
+    </aside>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
